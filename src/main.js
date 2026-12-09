@@ -37,6 +37,7 @@ function animate() {
   requestAnimationFrame(animate);
   const delta = Math.min(clock.getDelta(), 0.05);
   player.update(delta);
+  world.update(delta, clock.elapsedTime);
   camera.position.lerp(
     new THREE.Vector3(player.position.x + 8, player.position.y + 8, player.position.z + 11),
     1 - Math.pow(0.001, delta)
