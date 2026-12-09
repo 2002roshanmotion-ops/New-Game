@@ -3,37 +3,49 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const loader = new GLTFLoader();
 
 export function createAnimals(THREE, scene) {
-  loader.load(
-    new URL('../../assets/animals/Cat1.glb', import.meta.url).href,
-    (gltf) => {
-      const cat = gltf.scene;
-      cat.name = 'Cat1';
+  const modelUrl = new URL('../../assets/animals/Cat1.glb', import.meta.url).href;
 
-      // Fit the imported model to a character-sized height.
-      const originalBounds = new THREE.Box3().setFromObject(cat);
+  loader.load(
+    modelUrl,
+    (gltf) => {
+      const template = gltf.scene;
+
+      // Normalize the model once so every copy has a predictable size.
+      const originalBounds = new THREE.Box3().setFromObject(template);
       const originalSize = originalBounds.getSize(new THREE.Vector3());
       if (originalSize.y > 0) {
-        cat.scale.setScalar(1.2 / originalSize.y);
+        template.scale.setScalar(1.2 / originalSize.y);
       }
 
-      // Put the model beside the road, close to the starting player.
-      const fittedBounds = new THREE.Box3().setFromObject(cat);
-      const fittedCenter = fittedBounds.getCenter(new THREE.Vector3());
-      cat.position.set(3 - fittedCenter.x, -fittedBounds.min.y, 4 - fittedCenter.z);
+      // Place ten cats in two rows beside the road, around the player start.
+      const bounds = new THREE.Box3().setFromObject(template);
+      const center = bounds.getCenter(new THREE.Vector3());
+      const columns = [-3.5, 3.5];
+      const rows = [0, 4, 8, 12, 16];
+      let count = 0;
 
-      cat.traverse((node) => {
-        if (node.isMesh) {
-          node.castShadow = true;
-          node.receiveShadow = true;
+      for (const x of columns) {
+        for (const z of rows) {
+          const cat = template.clone(true);
+          cat.name = `Cat${++count}`;
+          cat.position.set(x - center.x, -bounds.min.y, z - center.z);
+
+          cat.traverse((node) => {
+            if (node.isMesh) {
+              node.castShadow = true;
+              node.receiveShadow = true;
+            }
+          });
+
+          scene.add(cat);
         }
-      });
+      }
 
-      scene.add(cat);
-      console.info('Cat1.glb loaded and added to the scene.');
+      console.info('Loaded 10 Cat1.glb models.');
     },
     (progress) => {
       if (progress.total) {
-        console.info(`Loading cat: ${Math.round(progress.loaded / progress.total * 100)}%`);
+        console.info(`Loading cats: ${Math.round(progress.loaded / progress.total * 100)}%`);
       }
     },
     (error) => console.error('Cat model failed to load:', error)
