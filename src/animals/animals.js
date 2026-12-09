@@ -4,22 +4,22 @@ const loader = new GLTFLoader();
 
 export function createAnimals(THREE, scene) {
   loader.load(
-    './assets/animals/Cat1.glb',
+    new URL('../../assets/animals/Cat1.glb', import.meta.url).href,
     (gltf) => {
       const cat = gltf.scene;
       cat.name = 'Cat1';
 
-      // Normalize the model so it appears at a sensible character size.
-      const bounds = new THREE.Box3().setFromObject(cat);
-      const size = bounds.getSize(new THREE.Vector3());
-      const targetHeight = 1.2;
-      if (size.y > 0) {
-        cat.scale.setScalar(targetHeight / size.y);
+      // Fit the imported model to a character-sized height.
+      const originalBounds = new THREE.Box3().setFromObject(cat);
+      const originalSize = originalBounds.getSize(new THREE.Vector3());
+      if (originalSize.y > 0) {
+        cat.scale.setScalar(1.2 / originalSize.y);
       }
 
-      const scaledBounds = new THREE.Box3().setFromObject(cat);
-      const center = scaledBounds.getCenter(new THREE.Vector3());
-      cat.position.set(8 - center.x, -scaledBounds.min.y, -8 - center.z);
+      // Put the model beside the road, close to the starting player.
+      const fittedBounds = new THREE.Box3().setFromObject(cat);
+      const fittedCenter = fittedBounds.getCenter(new THREE.Vector3());
+      cat.position.set(3 - fittedCenter.x, -fittedBounds.min.y, 4 - fittedCenter.z);
 
       cat.traverse((node) => {
         if (node.isMesh) {
@@ -29,8 +29,13 @@ export function createAnimals(THREE, scene) {
       });
 
       scene.add(cat);
+      console.info('Cat1.glb loaded and added to the scene.');
     },
-    undefined,
+    (progress) => {
+      if (progress.total) {
+        console.info(`Loading cat: ${Math.round(progress.loaded / progress.total * 100)}%`);
+      }
+    },
     (error) => console.error('Cat model failed to load:', error)
   );
 }
