@@ -7,6 +7,6 @@ export function createWorld(THREE, scene) {
   createSky(THREE, scene);
   createTerrain(THREE, scene);
   createRoads(THREE, scene);
-  createAnimals(THREE, scene);
-  return { scene };
+  const animals = createAnimals(THREE, scene);
+  return { scene, update: animals.update };
 }
